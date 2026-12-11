@@ -54,6 +54,45 @@ public class BuilderServiceTest extends AbstractServiceTest {
 	}
 
 	@Test
+	public void whenFinderUsesImplicitEnum_itUsesTheEntityQualifiedEnumType() throws Exception {
+		args.setOutputDir("/tmp/servicebuilder-finder-enum-build");
+		Service serviceDefinition = definitionReaderService.read(loadFile("finder-enum-service.xml"));
+		builderService.build(serviceDefinition, args);
+
+		Path generatedRoot = Paths.get("/tmp/servicebuilder-finder-enum-build", "test", "finder_enum");
+		String persistence = Files.readString(generatedRoot.resolve(
+				"persistence/base/BaseContentBlockPersistence.java"));
+		String service = Files.readString(generatedRoot.resolve(
+				"service/base/BaseContentBlockService.java"));
+
+		assertTrue(persistence.contains("import test.finder_enum.model.ContentBlockContentState;"));
+		assertTrue(persistence.contains(
+				"findByContentStateAndSortOrder(ContentBlockContentState contentState, Integer sortOrder)"));
+		assertTrue(service.contains(
+				"findByContentStateAndSortOrder (ContentBlockContentState contentState, Integer sortOrder)"));
+
+		runCompile("/tmp/servicebuilder-finder-enum-build/test/finder_enum");
+	}
+
+	@Test
+	public void whenFinderUsesInheritedImplicitEnum_itUsesTheDeclaringEntityEnumType() throws Exception {
+		args.setOutputDir("/tmp/servicebuilder-finder-inherited-enum-build");
+		Service serviceDefinition = definitionReaderService.read(loadFile("finder-inherited-enum-service.xml"));
+		builderService.build(serviceDefinition, args);
+
+		Path generatedRoot = Paths.get("/tmp/servicebuilder-finder-inherited-enum-build",
+				"test", "finder_inherited_enum");
+		String persistence = Files.readString(generatedRoot.resolve(
+				"persistence/base/BaseContentBlockPersistence.java"));
+
+		assertTrue(persistence.contains("import test.finder_inherited_enum.model.ContentBlockBaseContentState;"));
+		assertTrue(persistence.contains(
+				"findByContentStateAndSortOrder(ContentBlockBaseContentState contentState, Integer sortOrder)"));
+
+		runCompile("/tmp/servicebuilder-finder-inherited-enum-build/test/finder_inherited_enum");
+	}
+
+	@Test
 	public void whenSimpleMultitenant_isGood() throws Exception {
 		testService("multitenant/simple-multitenant-service.xml");
 	}
@@ -358,6 +397,43 @@ public class BuilderServiceTest extends AbstractServiceTest {
 		assertTrue(provider.contains("required this.tenantProvider"));
 		assertTrue(provider.contains("tenantProvider.addListener(_tenantChanged)"));
 		assertTrue(extension.contains("required super.tenantProvider"));
+	}
+
+	@Test
+	public void whenEntityInheritsFromAbstractParent_jpaAndDtoHierarchiesArePolymorphic() throws Exception {
+		args.setOutputDir("/tmp/servicebuilder-polymorphic-build");
+		Service serviceDefinition = definitionReaderService.read(
+				loadFile("polymorphic-inheritance-service.xml"));
+		builderService.build(serviceDefinition, args);
+
+		Path generatedRoot = Paths.get("/tmp/servicebuilder-polymorphic-build",
+				"test", "polymorphic");
+		Path parentEntity = generatedRoot.resolve("entity/RouteItemEntity.java");
+		Path instructionEntity = generatedRoot.resolve("entity/base/BaseRouteInstructionEntity.java");
+		Path routeBaseEntity = generatedRoot.resolve("entity/base/BaseRouteEntity.java");
+		Path parentDto = generatedRoot.resolve("dto/base/BaseRouteItemDTO.java");
+		Path routeMapper = generatedRoot.resolve("service/RouteMapper.java");
+
+		assertTrue(Files.readString(parentEntity).contains(
+				"@Inheritance(strategy = InheritanceType.JOINED)"));
+		String instructionEntitySource = Files.readString(instructionEntity);
+		assertTrue(instructionEntitySource.contains("extends RouteItemEntity"));
+		assertFalse(instructionEntitySource.contains("extends RouteItemEntity<"));
+		assertFalse(Files.readString(parentEntity).contains("class RouteItemEntity<"));
+		assertTrue(Files.readString(routeBaseEntity).contains(
+				"@OrderBy(\"position ASC\")"));
+		assertTrue(Files.readString(parentDto).contains(
+				"@JsonTypeInfo(use = JsonTypeInfo.Id.NAME"));
+		assertTrue(Files.readString(parentDto).contains(
+				"name = \"NRI\""));
+		assertTrue(Files.readString(parentDto).contains(
+				"name = \"CHECKPOINT\""));
+		assertTrue(Files.readString(routeMapper).contains(
+				"@SubclassMapping(source = RouteInstructionEntity.class"));
+		assertTrue(Files.readString(routeMapper).contains(
+				"@Mapping(target = \"routeId\", source = \"route.id\")"));
+
+		runCompile(generatedRoot.toString());
 	}
 
 	@Test

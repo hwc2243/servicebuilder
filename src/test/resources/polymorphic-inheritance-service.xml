@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<service name="polymorphic" package="test.polymorphic">
+    <entity name="route">
+        <attribute name="name" type="string"/>
+        <related name="items" entity="routeItem" relationship="one_to_many"
+                 collection="list" mapped-by="route"/>
+    </entity>
+
+    <entity name="routeItem" abstract="true">
+        <attribute name="itemType" type="enum" enum-values="NRI,CHECKPOINT"/>
+        <attribute name="position" type="long"/>
+        <related name="route" entity="route" relationship="many_to_one" api-reference="id"/>
+    </entity>
+
+    <entity name="routeInstruction" parent="routeItem" discriminator-value="NRI">
+        <attribute name="instructionText" type="string"/>
+    </entity>
+
+    <entity name="checkpoint" parent="routeItem" discriminator-value="CHECKPOINT">
+        <attribute name="checkpointType" type="string"/>
+    </entity>
+</service>

@@ -42,11 +42,11 @@ package ${entityPackage};
 @Inheritance(strategy = InheritanceType.JOINED)
 </#if>
 <#if entity.abstractEntity>
-public abstract class ${entity.name?cap_first}Entity<T extends Base${entity.name?cap_first}Entity<T>>
-    extends Base${entity.name?cap_first}Entity<T>
+public abstract class ${entity.name?cap_first}Entity
+    extends Base${entity.name?cap_first}Entity
 <#else>
 public class ${entity.name?cap_first}Entity
-    extends Base${entity.name?cap_first}Entity<${entity.name?cap_first}Entity>
+    extends Base${entity.name?cap_first}Entity
 </#if>
     implements ${entity.name?cap_first}${modelGenericDeclaration}, Serializable
 {

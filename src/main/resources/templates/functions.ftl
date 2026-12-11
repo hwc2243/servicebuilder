@@ -43,6 +43,23 @@
       || related.relationshipType.name() == "MANY_TO_MANY">
 </#function>
 
+<#function discriminatorValue targetEntity>
+  <#if targetEntity.discriminatorValue?? && targetEntity.discriminatorValue?has_content>
+    <#return targetEntity.discriminatorValue>
+  </#if>
+  <#return targetEntity.name?upper_case>
+</#function>
+
+<#function childEntities targetEntity>
+  <#assign children = []>
+  <#list entityMap?values as candidate>
+    <#if candidate.parent?? && candidate.parent == targetEntity.name>
+      <#assign children += [candidate]>
+    </#if>
+  </#list>
+  <#return children>
+</#function>
+
 <#function isEffectivelyMultitenant entity>
   <#if entity.multitenant>
     <#return true>
@@ -237,6 +254,27 @@
     </#if>
   </#list>
   <#return "">
+</#function>
+
+<#-- Return the entity that declares an attribute, including inherited attributes. -->
+<#function attributeOwner targetEntity name>
+  <#list targetEntity.attributes as attribute>
+    <#if attribute.name == name>
+      <#return targetEntity>
+    </#if>
+  </#list>
+  <#if targetEntity.parent?? && targetEntity.parent?has_content>
+    <#return attributeOwner(entityMap[targetEntity.parent], name)>
+  </#if>
+  <#return "">
+</#function>
+
+<#function enumTypeName targetEntity attribute>
+  <#if attribute.enumClass?has_content>
+    <#return attribute.enumClass>
+  </#if>
+  <#assign owner = attributeOwner(targetEntity, attribute.name)>
+  <#return owner.name?cap_first + attribute.name?cap_first>
 </#function>
 
 <#function inheritedRelated targetEntity name>

@@ -43,12 +43,15 @@
 <#assign parameterJavaType = relatedEntity.key.type.javaType>
 <#else>
 <#assign finderParameter = inheritedAttribute(entity, finderAttribute.name)>
+<#assign finderParameterOwner = attributeOwner(entity, finderAttribute.name)>
 <#assign finderAttributes += finderParameter.name?cap_first>
 <#if finderParameter.type.value == "enum">
 <#if finderParameter.enumClass?has_content>
 <#assign parameterJavaType = finderParameter.enumClass>
+<#assign imports += { finderParameter.enumClass : true }>
 <#else>
-<#assign parameterJavaType = finderParameter.name?cap_first>
+<#assign parameterJavaType = finderParameterOwner.name?cap_first + finderParameter.name?cap_first>
+<#assign imports += { modelPackage + "." + parameterJavaType : true }>
 </#if>
 <#else>
 <#assign parameterJavaType = finderParameter.type.javaType>

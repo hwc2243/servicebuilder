@@ -9,6 +9,7 @@ package ${servicePackage};
   "org.mapstruct.IterableMapping": true,
   "org.mapstruct.Mapper": true,
   "org.mapstruct.Mapping": true,
+  "org.mapstruct.SubclassMapping": true,
   "org.mapstruct.Named": true
 }>
 
@@ -17,6 +18,14 @@ package ${servicePackage};
     dtoPackage + "." + related.entityName?cap_first + "DTO": true,
     entityPackage + "." + related.entityName?cap_first + "Entity": true
   }>
+  <#if entityMap[related.entityName].abstractEntity>
+    <#list childEntities(entityMap[related.entityName]) as child>
+      <#assign imports += {
+        dtoPackage + "." + child.name?cap_first + "DTO": true,
+        entityPackage + "." + child.name?cap_first + "Entity": true
+      }>
+    </#list>
+  </#if>
 </#list>
 
 <@import imports/>
@@ -60,9 +69,27 @@ public interface ${entity.name?cap_first}Mapper {
   @Mapping(target = "${nestedRelated.name}", ignore = true)
   </#if>
   </#list>
+  <#if relatedEntity.abstractEntity>
+  <#list childEntities(relatedEntity) as child>
+  @SubclassMapping(source = ${child.name?cap_first}Entity.class, target = ${child.name?cap_first}DTO.class)
+  </#list>
+  </#if>
   ${related.entityName?cap_first}DTO ${related.entityName}ToDto(
       ${related.entityName?cap_first}Entity entity
   );
+
+  <#if relatedEntity.abstractEntity>
+  <#list childEntities(relatedEntity) as child>
+  <#list inheritedAndOwnRelateds(child) as childRelated>
+<#if isGeneratedApiIdReference(childRelated) && !isTenantKeyOnly(child, childRelated)>
+  @Mapping(target = "${childRelated.name}Id", source = "${childRelated.name}.${entityMap[childRelated.entityName].key.name}")
+<#elseif isApiObjectReference(childRelated)>
+  @Mapping(target = "${childRelated.name}", ignore = true)
+</#if>
+  </#list>
+  ${child.name?cap_first}DTO ${child.name}ToDto(${child.name?cap_first}Entity entity);
+  </#list>
+  </#if>
 
 </#if>
 </#list>

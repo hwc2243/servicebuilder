@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<service name="finderEnum" package="test.finder_enum">
+    <entity name="contentBlock">
+        <attribute name="contentState" type="enum" enum-values="DRAFT,PUBLISHED" />
+        <attribute name="sortOrder" type="int" />
+
+        <finder>
+            <finder-attribute name="contentState" />
+            <finder-attribute name="sortOrder" />
+        </finder>
+    </entity>
+</service>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<service name="finderInheritedEnum" package="test.finder_inherited_enum">
+    <entity name="contentBlockBase" abstract="true">
+        <attribute name="contentState" type="enum" enum-values="DRAFT,PUBLISHED" />
+    </entity>
+
+    <entity name="contentBlock" parent="contentBlockBase">
+        <attribute name="sortOrder" type="int" />
+
+        <finder>
+            <finder-attribute name="contentState" />
+            <finder-attribute name="sortOrder" />
+        </finder>
+    </entity>
+</service>

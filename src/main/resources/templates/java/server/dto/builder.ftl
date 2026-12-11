@@ -1,7 +1,9 @@
 <#macro builder_class entity>
-  public abstract static class Builder {
+  public abstract static class Builder<#if entity.parent?has_content> extends ${entity.parent?cap_first}DTO.Builder</#if> {
 
+  <#if !entity.parent?has_content>
   <@key_attribute entity=entity key=entity.key visibility="private"/>
+  </#if>
 
 <#list entity.attributes as attribute>
 <#if attribute.type == "ENUM">
@@ -26,10 +28,12 @@
 </#if>
 </#list>
 
+  <#if !entity.parent?has_content>
     public Builder ${entity.key.name}(${entity.key.type.javaType} ${entity.key.name}) {
       this.${entity.key.name} = ${entity.key.name};
       return this;
     }
+  </#if>
     
 <#list entity.attributes as attribute>
 <#assign fieldType = (attribute.type == "ENUM")?then((attribute.enumClass?has_content)?then(attribute.enumClass, entity.name?cap_first + attribute.name?cap_first), attribute.type.javaType)>
@@ -70,7 +74,9 @@
   // Private constructor to force the use of the Builder
   protected Base${entity.name?cap_first}DTO (Builder builder)
   {
+    <#if !entity.parent?has_content>
     this.${entity.key.name} = builder.${entity.key.name};
+    </#if>
     <#-- Assign the builder's properties to the entity's properties -->
 <#list entity.attributes as attribute>
     this.${attribute.name} = builder.${attribute.name};

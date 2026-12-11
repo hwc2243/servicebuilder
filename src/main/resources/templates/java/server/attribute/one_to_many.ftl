@@ -5,5 +5,8 @@
   @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
   @JoinColumn(name = "${entity.name}Id")
 </#if>
+<#if inheritedAttribute(entityMap[related.entityName], "position")?has_content>
+  @OrderBy("position ASC")
+</#if>
   protected ${related.collectionType.collectionType}<${type}> ${related.name};
 </#macro>

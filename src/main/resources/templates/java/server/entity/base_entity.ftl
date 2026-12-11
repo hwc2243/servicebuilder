@@ -42,7 +42,7 @@ package ${entityBasePackage};
 <#assign imports += { entityPackage + "." + referencedEntity.name?cap_first + "Entity" : true }>
 </#list>
 <#if entity.parent?has_content>
-<#assign imports += { entityBasePackage + ".Base" + entity.parent?cap_first + "Entity" : true }>
+<#assign imports += { entityPackage + "." + entity.parent?cap_first + "Entity" : true }>
 </#if>
 <#assign imports +=  {
   jpaPackage + ".CascadeType" : true,
@@ -63,6 +63,7 @@ package ${entityBasePackage};
   jpaPackage + ".MappedSuperclass" : true,
   jpaPackage + ".OneToMany" : true,
   jpaPackage + ".OneToOne" : true,
+  jpaPackage + ".OrderBy" : true,
   jpaPackage + ".Table" : true,
   "java.io.Serializable" : true,
   "java.util.List": true,
@@ -80,10 +81,10 @@ package ${entityBasePackage};
 <#assign modelGenericDeclaration = asGenericDeclaration(inheritedAndOwnEntityGenericTypes(entity))>
 @MappedSuperclass
 <#if entity.parent?has_content>
-public abstract class Base${entity.name?cap_first}Entity<T extends Base${entity.name?cap_first}Entity<T>>
-  extends Base${entity.parent?cap_first}Entity<T>
+public abstract class Base${entity.name?cap_first}Entity
+  extends ${entity.parent?cap_first}Entity
 <#else>
-public abstract class Base${entity.name?cap_first}Entity<T extends Base${entity.name?cap_first}Entity<T>> extends AbstractBaseEntity
+public abstract class Base${entity.name?cap_first}Entity extends AbstractBaseEntity
 </#if>
     implements Base${entity.name?cap_first}${modelGenericDeclaration}, <#if entity.multitenant>Multitenant, </#if>Serializable
 {

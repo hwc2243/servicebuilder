@@ -27,6 +27,11 @@ public class Entity {
 	@Setter
 	@JacksonXmlProperty(localName="db-name")
 	protected String dbName = null;
+
+	@Getter
+	@Setter
+	@JacksonXmlProperty(localName="discriminator-value")
+	protected String discriminatorValue = null;
 	
 	@Getter
 	@Setter

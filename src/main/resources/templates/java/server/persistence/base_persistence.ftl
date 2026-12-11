@@ -12,12 +12,12 @@ package ${persistenceBasePackage};
   entityPackage + "." + entity.name?cap_first + "Entity" : true 
 }>
 
-<#list entity.attributes as attribute>
+<#list inheritedAndOwnAttributes(entity) as attribute>
 <#if attribute.type.value == "enum">
 <#if attribute.enumClass?has_content>
 <#assign imports += { attribute.enumClass : true }>
 <#else>
-<#assign imports += { modelPackage +"." + entity.name?cap_first + attribute.name?cap_first : true }>
+<#assign imports += { modelPackage + "." + enumTypeName(entity, attribute) : true }>
 </#if>
 </#if>
 </#list>

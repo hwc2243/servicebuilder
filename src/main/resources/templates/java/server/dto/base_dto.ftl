@@ -34,7 +34,7 @@ package ${dtoBasePackage};
 <#assign imports += { dtoPackage + "." + referencedEntity.name?cap_first + "DTO": true }>
 </#list>
 <#if entity.parent?has_content>
-<#assign imports += { dtoBasePackage + ".Base" + entity.parent?cap_first + "DTO" : true }>
+<#assign imports += { dtoPackage + "." + entity.parent?cap_first + "DTO" : true }>
 </#if>
 <#assign imports +=  {
   "java.io.Serializable": true,
@@ -45,18 +45,37 @@ package ${dtoBasePackage};
   dtoPackage + "." + entity.name?cap_first + "DTO": true,
   modelBasePackage + ".Base" + entity.name?cap_first: true
  }>
+ <#if entity.abstractEntity>
+ <#assign imports += {
+   "com.fasterxml.jackson.annotation.JsonSubTypes": true,
+   "com.fasterxml.jackson.annotation.JsonTypeInfo": true
+ }>
+ <#list childEntities(entity) as subtype>
+   <#assign imports += { dtoPackage + "." + subtype.name?cap_first + "DTO": true }>
+ </#list>
+ </#if>
  <#if entity.multitenant>
  <#assign imports += { modelBasePackage + ".Multitenant" : true }>
  </#if>
 <@import imports/>
 
+<#if entity.abstractEntity>
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "itemType", visible = true)
+@JsonSubTypes({
+<#list childEntities(entity) as subtype>
+  @JsonSubTypes.Type(value = ${subtype.name?cap_first}DTO.class, name = "${discriminatorValue(subtype)}")<#if subtype_has_next>,</#if>
+</#list>
+})
+</#if>
 public abstract class Base${entity.name?cap_first}DTO
 <#if entity.parent?? && entity.parent?has_content>
-extends Base${entity.parent?cap_first}DTO
+extends ${entity.parent?cap_first}DTO
 </#if>
 implements <#if entity.multitenant>Multitenant, </#if> Serializable
 {
+<#if !entity.parent?has_content>
 <@key_attribute entity entity.key/>
+</#if>
 
 <#list entity.attributes as attribute>
 <#if attribute.type == "ENUM">

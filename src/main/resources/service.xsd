@@ -58,6 +58,7 @@
 	<xs:attribute name="bidirectional" type="xs:boolean"/>
 	<xs:attribute name="collection" type="collectionsType" />
 	<xs:attribute name="db-name" type="xs:string"/>
+	<xs:attribute name="discriminator-value" type="xs:string"/>
 	<xs:attribute name="entity" type="xs:string" />
 	<xs:attribute name="enum-class" type="xs:string" />
 	<xs:attribute name="enum-values" type="xs:string" />
@@ -165,6 +166,7 @@
 			
 			<xs:attribute ref="name" use="required"/>
 			<xs:attribute ref="db-name"/>
+			<xs:attribute ref="discriminator-value" />
 			<xs:attribute ref="abstract" />
 			<xs:attribute ref="parent" />
 			<xs:attribute ref="persistence" />

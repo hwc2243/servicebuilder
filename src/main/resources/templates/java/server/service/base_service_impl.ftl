@@ -24,12 +24,12 @@ package ${serviceBasePackage};
 <#assign imports += { dtoPackage + "." + related.entityName?cap_first + "DTO" : true }>
 </#if>
 </#list>
-<#list entity.attributes as attribute>
+<#list inheritedAndOwnAttributes(entity) as attribute>
 <#if attribute.type == "ENUM">
 <#if attribute.enumClass?has_content>
 <#assign imports += { attribute.enumClass : true }>
 <#else>
-<#assign imports += { modelPackage + "." + entity.name?cap_first + attribute.name?cap_first : true }>
+<#assign imports += { modelPackage + "." + enumTypeName(entity, attribute) : true }>
 </#if>
 <#elseif attribute.type.javaType?last_index_of(".") gt 0>
 <#assign imports += { attribute.type.javaType : true }>
