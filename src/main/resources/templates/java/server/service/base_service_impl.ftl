@@ -144,7 +144,7 @@ public abstract class Base${entity.name?cap_first}ServiceImpl<D extends ${entity
   }
 <#else>
   @Override
-  public List<D> ${finderName}<#if entity.multitenant && finder.tenantScoped>${tenantDiscriminator.name?cap_first}And</#if>${finderAttributes} (${finderParameters})
+  public List<D> ${finderName}${finderAttributes} (${finderParameters})
   {
 	return toDtos(base${entity.name?cap_first}Persistence.${finderName}<#if entity.multitenant && finder.tenantScoped>${tenantDiscriminator.name?cap_first}And</#if>${finderAttributes}(<#if entity.multitenant && finder.tenantScoped>tenantDiscriminator.get${tenantDiscriminator.name?cap_first}(),</#if>${finderArguments}));
   }

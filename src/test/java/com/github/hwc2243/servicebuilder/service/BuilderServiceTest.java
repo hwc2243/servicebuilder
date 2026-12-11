@@ -98,6 +98,32 @@ public class BuilderServiceTest extends AbstractServiceTest {
 	}
 
 	@Test
+	public void whenMultitenantRelatedFinder_isConsistentAcrossServiceAndImplementation() throws Exception {
+		args.setOutputDir("/tmp/servicebuilder-multitenant-related-finder-build");
+		Service serviceDefinition = definitionReaderService.read(
+				loadFile("multitenant/related-finder-service.xml"));
+		builderService.build(serviceDefinition, args);
+
+		Path generatedRoot = Paths.get("/tmp/servicebuilder-multitenant-related-finder-build",
+				"test", "multitenant_related_finder");
+		String service = Files.readString(generatedRoot.resolve(
+				"service/base/BaseCompetitionAlertService.java"));
+		String serviceImpl = Files.readString(generatedRoot.resolve(
+				"service/base/BaseCompetitionAlertServiceImpl.java"));
+		String persistence = Files.readString(generatedRoot.resolve(
+				"persistence/base/BaseCompetitionAlertPersistence.java"));
+
+		assertTrue(service.contains("findByRouteId (Long routeId)"));
+		assertTrue(serviceImpl.contains("findByRouteId (Long routeId)"));
+		assertTrue(serviceImpl.contains(
+				"baseCompetitionAlertPersistence.findByOrganizationIdAndRouteId"));
+		assertTrue(persistence.contains(
+				"findByOrganizationIdAndRouteId(Long organizationId, Long routeId)"));
+
+		runCompile("/tmp/servicebuilder-multitenant-related-finder-build/test/multitenant_related_finder");
+	}
+
+	@Test
 	public void whenKeyOnlyRelationship_isGeneratedAsKey() throws Exception {
 		testService("key-only-service.xml");
 

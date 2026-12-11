@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<service name="test" package="test.multitenant_related_finder" multitenant="true">
+    <tenant-discriminator name="organizationId" type="long"/>
+
+    <entity name="route">
+        <key name="id" type="long"/>
+    </entity>
+
+    <entity name="competitionAlert" multitenant="true">
+        <related name="route" entity="route" relationship="many_to_one"
+                 api-reference="none" />
+
+        <finder>
+            <finder-attribute name="route" />
+        </finder>
+    </entity>
+</service>
